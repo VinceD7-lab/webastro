@@ -25,9 +25,8 @@ const { title, actif, cours: dossier, chapitre, type = 'website', jsonld } = Ast
 const coursActuel = dossier ? coursParDossier.get(dossier) : undefined;
 if (dossier && !coursActuel) throw new Error(`BaseLayout : cours inconnu « ${dossier} »`);
 const NOM_SITE = 'Lumières sur l’Univers';
-const description = Astro.props.description ?? (coursActuel
-  ? 'Cours de mécanique céleste, de mesure du temps et de calendriers, d’après Jean-Eudes Arlot (Observatoire de Paris).'
-  : 'Les 22 cours de la collection « Lumières sur l’Univers » de l’Observatoire de Paris, avec le cours Mécanique céleste, Temps et Calendriers en version modernisée.');
+const description = Astro.props.description ?? coursActuel?.description
+  ?? 'Les 22 cours de la collection « Lumières sur l’Univers » de l’Observatoire de Paris, avec le cours Mécanique céleste, Temps et Calendriers en version modernisée.';
 const suffixe = coursActuel ? coursActuel.titre : NOM_SITE;
 const titreComplet = title === 'Accueil' ? NOM_SITE : `${title} – ${suffixe}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;

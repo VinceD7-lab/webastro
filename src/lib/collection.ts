@@ -1,15 +1,25 @@
 /**
  * Pont entre le plan de la collection (src/data/collection.ts) et le contenu réellement migré :
  * un chapitre est « à lire ici » dès qu’il a un `slug` dans chapitres.ts ET un fichier dans
- * src/content/cours/. Rien d’autre à déclarer quand un chapitre est migré.
+ * src/content/cours/. Rien d’autre à déclarer quand un chapitre d’un cours local est migré.
  */
 import { getCollection } from 'astro:content';
-import { chapitres } from '../data/chapitres';
+import { plans } from '../data/chapitres';
 import { cours, coursDuTheme, themes, type Cours, type Theme } from '../data/collection';
 import { url } from './url';
 
 /** Dossier du site d’origine d’une adresse : `…/pages_kepler/index.html` → `pages_kepler`. */
 const dossierDe = (href: string) => href.split('/').at(-2) ?? '';
+
+/**
+ * Chapitre correspondant à une partie du site d’origine : même adresse, sinon même dossier
+ * s’il ne contient qu’un chapitre (l’introduction et la conclusion d’un cours partagent le leur).
+ */
+function chapitreDe(dossierCours: string, href: string) {
+  const plan = plans[dossierCours] ?? [];
+  const voisins = plan.filter((c) => dossierDe(c.source) === dossierDe(href));
+  return plan.find((c) => c.source === href) ?? (voisins.length === 1 ? voisins[0] : undefined);
+}
 
 export interface PartieAffichee {
   numero: number;
@@ -46,16 +56,14 @@ function slugsMigres() {
  */
 export async function planCollection(actuel: { cours?: string; chapitre?: string } = {}): Promise<ThemeAffiche[]> {
   const presents = await slugsMigres();
-  // Chapitre migré → slug, indexé par dossier d’origine (pages_kepler → kepler).
-  const parDossier = new Map(chapitres.filter((c) => c.slug && presents.has(c.slug)).map((c) => [dossierDe(c.source), c.slug!]));
-
   return themes.map((t) => ({
     id: t.id,
     titre: t.titre,
     cours: coursDuTheme(t).map((c): CoursAffiche => {
       const affichees = c.parties.map((p, i): PartieAffichee => {
         // Seul un cours modernisé rattache ses parties à des chapitres locaux.
-        const slug = c.local ? parDossier.get(dossierDe(p.href)) : undefined;
+        const trouve = c.local ? chapitreDe(c.dossier, p.href)?.slug : undefined;
+        const slug = trouve && presents.has(trouve) ? trouve : undefined;
         return {
           numero: i + 1,
           titre: p.titre,

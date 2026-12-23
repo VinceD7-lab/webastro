@@ -1,15 +1,14 @@
 ---
 import { espacesFines } from '../lib/typo.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { chapitres } from '../data/chapitres';
+import { plans } from '../data/chapitres';
 import { url } from '../lib/url';
 import { planCollection, nombreDeCours, nombreDeParties } from '../lib/collection';
 
 const plan = await planCollection();
 const tous = plan.flatMap((t) => t.cours);
 const modernes = tous.filter((c) => c.moderne);
-const premierChapitre = chapitres.find((c) => c.slug);
-const nbChapitres = chapitres.filter((c) => c.slug).length;
+const migresDe = (dossier: string) => plans[dossier].filter((c) => c.slug);
 const absolu = (chemin: string) => (Astro.site ? new URL(chemin, Astro.site).href : chemin);
 
 const jsonld = {
@@ -56,10 +55,10 @@ const jsonld = {
               <p class="sur">Cours {c.numero} · {espacesFines(plan.find((t) => t.cours.includes(c))!.titre)}</p>
               <h3><a href={c.href}>{espacesFines(c.titre)}</a></h3>
               {c.auteurs && <p class="auteurs">{c.auteurs}</p>}
-              <p class="desc">{espacesFines(c.description)} {nbChapitres} chapitres, des simulations interactives et des exercices corrigés.</p>
+              <p class="desc">{espacesFines(c.description)} {migresDe(c.dossier).length} chapitres, des simulations interactives et des exercices corrigés.</p>
               <p class="actions">
                 <a class="btn" href={c.href}>Ouvrir le cours</a>
-                {premierChapitre && <a class="btn ghost" href={url(`/cours/${premierChapitre.slug}/`)}>Commencer la lecture</a>}
+                {migresDe(c.dossier).length > 0 && <a class="btn ghost" href={url(`/cours/${migresDe(c.dossier)[0].slug}/`)}>Commencer la lecture</a>}
               </p>
             </div>
             <ol class="vedette-parties">

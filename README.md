@@ -43,7 +43,7 @@ src/
 ├─ data/
 │  ├─ collection.ts        les 22 cours : thèmes, descriptions, auteurs, cours modernisés
 │  ├─ collection-parties.json  titres et liens des 117 parties (généré, voir plus bas)
-│  ├─ chapitres.ts         plan complet de Mécanique céleste (8 chapitres)
+│  ├─ chapitres.ts         plan des chapitres de chaque cours modernisé
 │  ├─ glossaire.json       définitions des infobulles et de la page Glossaire
 │  └─ redirections.mjs     anciennes adresses → nouvelles pages
 ├─ components/             encadrés, quiz, outils interactifs
@@ -71,8 +71,10 @@ src/
   propre page. Pour les relever à nouveau : `node scripts/releve-collection.mjs`
   (réécrit `src/data/collection-parties.json`).
 - **Cours modernisé** : une partie passe en « à lire ici » toute seule dès que son chapitre a un `slug`
-  dans `chapitres.ts` et un fichier dans `src/content/cours/`. Pour un nouveau cours entièrement migré,
-  ajoutez son dossier dans `LOCAUX` (`collection.ts`) avec l’adresse de sa page d’accueil.
+  dans `chapitres.ts` et un fichier dans `src/content/cours/`.
+- **Nouveau cours** : ajoutez son plan dans `plans` (`chapitres.ts`), son dossier dans `LOCAUX`
+  (`collection.ts`) avec l’adresse de sa page d’accueil, et créez cette page (modèle : `pages/mctc/`).
+  Les `slug` doivent être uniques d’un cours à l’autre.
 - **Anciennes adresses** : `src/data/redirections.mjs`, y compris l’entrée du site d’origine
   (`index.html`) et celle du cours (`pages_mctc/`).
 
@@ -95,7 +97,8 @@ src/
    Texte du chapitre…
    ```
 
-2. Dans `src/data/chapitres.ts`, ajoutez `slug: 'gravitation'` au chapitre 5.
+2. Dans `src/data/chapitres.ts`, ajoutez `slug: 'gravitation'` au chapitre 5 du plan de son cours
+   (sans cela, la construction échoue).
    Il passe alors en « à lire ici » sur la page du cours et dans le menu « Cours », et les boutons
    précédent/suivant suivent.
 3. Ajoutez ses anciennes adresses dans `src/data/redirections.mjs`.

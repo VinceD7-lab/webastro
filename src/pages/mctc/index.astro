@@ -2,12 +2,13 @@
 import { espacesFines } from '../../lib/typo.mjs';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Almanach from '../../components/Almanach.astro';
-import { chapitres } from '../../data/chapitres';
+import { plans } from '../../data/chapitres';
 import { url } from '../../lib/url';
-import { COURS_MIGRE } from '../../data/collection';
+import { MCTC } from '../../data/collection';
 import { getCollection } from 'astro:content';
 import { sourceDe, statsChapitre, libellesStats } from '../../lib/stats-chapitre';
 const parSlug = new Map((await getCollection('cours')).map((e) => [e.id, libellesStats(statsChapitre(sourceDe(e)))]));
+const chapitres = plans[MCTC];
 const premier = chapitres.find((c) => c.slug);
 const jsonld = {
   '@context': 'https://schema.org',
@@ -24,7 +25,7 @@ const jsonld = {
   })),
 };
 ---
-<BaseLayout title="Plan du cours" jsonld={jsonld} cours={COURS_MIGRE}>
+<BaseLayout title="Plan du cours" description="Cours de mécanique céleste, de mesure du temps et de calendriers, d’après Jean-Eudes Arlot (Observatoire de Paris)." jsonld={jsonld} cours={MCTC}>
   <section class="hero">
     <svg class="hero-orbits" viewBox="0 0 900 600" aria-hidden="true" fill="none" stroke="var(--rule)">
       <ellipse cx="450" cy="300" rx="120" ry="116" />

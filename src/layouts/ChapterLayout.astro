@@ -2,9 +2,9 @@
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
-import { chapitres } from '../data/chapitres';
+import { plans, coursDuChapitre, type Chapitre } from '../data/chapitres';
 import { url } from '../lib/url';
-import { COURS_MIGRE, LOCAUX } from '../data/collection';
+import { coursParDossier, LOCAUX } from '../data/collection';
 import { espacesFines } from '../lib/typo.mjs';
 import { sourceDe, statsChapitre, libellesStats } from '../lib/stats-chapitre';
 import VoletPersonnes from '../components/VoletPersonnes.astro';
@@ -26,8 +26,11 @@ for (const h of headings) {
   }
 }
 
-const lien = (c?: (typeof chapitres)[number]) => (c ? { href: c.slug ? url(`/cours/${c.slug}/`) : c.source, externe: !c.slug, titre: espacesFines(c.titre) } : null);
-const i = chapitres.findIndex((c) => c.numero === numero);
+const dossier = coursDuChapitre(entry.id);
+const chapitres = plans[dossier];
+const accueil = LOCAUX[dossier];
+const lien = (c?: Chapitre) => (c ? { href: c.slug ? url(`/cours/${c.slug}/`) : c.source, externe: !c.slug, titre: espacesFines(c.titre) } : null);
+const i = chapitres.findIndex((c) => c.slug === entry.id);
 const prec = lien(chapitres[i - 1]);
 const suiv = lien(chapitres[i + 1]);
 
@@ -44,15 +47,15 @@ const jsonld = {
   learningResourceType: 'Chapitre de cours',
   position: numero,
   author: auteur.split(/,\s*|\s+et\s+/).map((name: string) => ({ '@type': 'Person', name })),
-  isPartOf: { '@type': 'Course', name: 'Mécanique céleste, Temps et Calendriers', url: Astro.site ? new URL(url(LOCAUX[COURS_MIGRE]), Astro.site).href : undefined },
+  isPartOf: { '@type': 'Course', name: coursParDossier.get(dossier)!.titre, url: Astro.site ? new URL(url(accueil), Astro.site).href : undefined },
   ...(source ? { isBasedOn: source } : {}),
 };
 ---
-<BaseLayout title={title} description={resume} type="article" jsonld={jsonld} cours={COURS_MIGRE} chapitre={entry.id}>
+<BaseLayout title={title} description={resume} type="article" jsonld={jsonld} cours={dossier} chapitre={entry.id}>
   <section class="chapter" aria-labelledby="titre-chapitre">
     <div class="chapter-grid">
       <nav class="toc" aria-label="Sommaire du chapitre">
-        <p class="crumb"><a href={url(`${LOCAUX[COURS_MIGRE]}#plan`)}>Plan du cours</a> › Chapitre {numero}</p>
+        <p class="crumb"><a href={url(`${accueil}#plan`)}>Plan du cours</a> › Chapitre {numero}</p>
         <details class="toc-details" open>
           <summary>Sommaire du chapitre</summary>
           <ol class="toc-liste">

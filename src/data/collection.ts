@@ -5,7 +5,7 @@
  *   (fichier `collection-parties.json`, ne pas éditer à la main).
  * - Regroupement en thèmes, descriptions d’une ligne, auteurs à corriger : à modifier ci-dessous.
  * - Un cours est « modernisé » quand il figure dans `LOCAUX` : ses parties sont alors rattachées aux
- *   chapitres de `chapitres.ts` (voir `src/lib/collection.ts`). Les autres cours s’ouvrent sur le site d’origine.
+ *   chapitres de son plan dans `chapitres.ts` (voir `src/lib/collection.ts`). Les autres cours s’ouvrent sur le site d’origine.
  *
  * Vocabulaire : le site d’origine appelle « chapitres » ces 22 ensembles ; l’interface les nomme « cours »
  * pour ne pas les confondre avec les chapitres de Mécanique céleste.
@@ -34,12 +34,11 @@ export interface Cours {
   local?: string;
 }
 
-/** Cours dont les chapitres (src/content/cours) sont migrés ici. */
-export const COURS_MIGRE = 'pages_mctc';
+export const MCTC = 'pages_mctc';
 
-/** Cours disponibles ici, avec l’adresse de leur page d’accueil. */
+/** Cours disponibles ici, avec l’adresse de leur page d’accueil. Chacun a son plan dans `chapitres.ts`. */
 export const LOCAUX: Record<string, string> = {
-  [COURS_MIGRE]: '/mctc/',
+  [MCTC]: '/mctc/',
 };
 
 /** Thèmes, dans l’ordre d’affichage ; `cours` liste les dossiers dans l’ordre voulu. */
